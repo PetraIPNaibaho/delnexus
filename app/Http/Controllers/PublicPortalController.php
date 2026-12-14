@@ -9,7 +9,9 @@ use App\Models\Report;
 use App\Services\UrlSanitizerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Throwable;
 
 class PublicPortalController extends Controller
 {
@@ -20,35 +22,49 @@ class PublicPortalController extends Controller
      */
     public function index(): View
     {
-        $platformRaw = Report::query()
-            ->selectRaw('platform_source, SUM(report_count) as total_reports, COUNT(*) as unique_targets')
-            ->groupBy('platform_source')
-            ->get()
-            ->keyBy(fn (Report $row): string => $row->platform_source->value);
-
         $platformChart = [
             'labels' => [],
             'counts' => [],
         ];
 
-        foreach (PlatformSource::cases() as $platform) {
-            $platformChart['labels'][] = $platform->label();
-            $platformChart['counts'][] = (int) ($platformRaw->get($platform->value)?->total_reports ?? 0);
-        }
-
-        $paymentRows = Report::query()
-            ->whereNotNull('payment_channel')
-            ->where('payment_channel', '!=', '')
-            ->selectRaw('payment_channel, SUM(report_count) as total_reports')
-            ->groupBy('payment_channel')
-            ->orderByDesc('total_reports')
-            ->limit(8)
-            ->get();
-
         $paymentChart = [
-            'labels' => $paymentRows->pluck('payment_channel')->values()->all(),
-            'counts' => $paymentRows->pluck('total_reports')->map(fn (mixed $value): int => (int) $value)->values()->all(),
+            'labels' => [],
+            'counts' => [],
         ];
+
+        try {
+            $platformRaw = Report::query()
+                ->selectRaw('platform_source, SUM(report_count) as total_reports, COUNT(*) as unique_targets')
+                ->groupBy('platform_source')
+                ->get()
+                ->keyBy(fn (Report $row): string => $row->platform_source->value);
+
+            foreach (PlatformSource::cases() as $platform) {
+                $platformChart['labels'][] = $platform->label();
+                $platformChart['counts'][] = (int) ($platformRaw->get($platform->value)?->total_reports ?? 0);
+            }
+
+            $paymentRows = Report::query()
+                ->whereNotNull('payment_channel')
+                ->where('payment_channel', '!=', '')
+                ->selectRaw('payment_channel, SUM(report_count) as total_reports')
+                ->groupBy('payment_channel')
+                ->orderByDesc('total_reports')
+                ->limit(8)
+                ->get();
+
+            $paymentChart = [
+                'labels' => $paymentRows->pluck('payment_channel')->values()->all(),
+                'counts' => $paymentRows->pluck('total_reports')->map(fn (mixed $value): int => (int) $value)->values()->all(),
+            ];
+        } catch (Throwable $exception) {
+            Log::warning('PublicPortalController::index database fallback triggered: '.$exception->getMessage());
+
+            foreach (PlatformSource::cases() as $platform) {
+                $platformChart['labels'][] = $platform->label();
+                $platformChart['counts'][] = 0;
+            }
+        }
 
         return view('welcome', [
             'platformChart' => $platformChart,

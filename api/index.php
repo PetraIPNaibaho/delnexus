@@ -48,4 +48,9 @@ foreach ($serverlessEnvDefaults as $key => $value) {
     }
 }
 
+// Normalize SCRIPT_NAME / PHP_SELF so Symfony/Laravel does not strip the "/api"
+// prefix from application routes such as /api/check or /api/v1/public-threats.
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 require __DIR__.'/../public/index.php';
