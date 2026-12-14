@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --color-navy-900: #0f172a;
+    --color-civic-900: #1e3a8a;
+    --color-civic-600: #2563eb;
+    --color-emerald-600: #059669;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: #f8fafc;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+.dot-grid-daylight {
+    background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+    background-size: 22px 22px;
+}
+
+.daylight-hero-bg {
+    background: radial-gradient(circle at 14% 18%, rgba(37, 99, 235, 0.10), transparent 52%),
+                radial-gradient(circle at 86% 82%, rgba(5, 150, 105, 0.09), transparent 48%),
+                linear-gradient(135deg, #eff6ff 0%, #f8fafc 52%, #f1f5f9 100%);
+}
+
+@media print {
+    body {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
