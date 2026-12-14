@@ -36,7 +36,7 @@
     <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16"
              x-data="reportWizard(@js($wizardConfig))">
         {{-- Clean Institutional Page Heading --}}
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div class="mb-6">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
                     Lapor Anonim
@@ -45,12 +45,6 @@
                     Laporkan situs judi daring, rekening penampung, atau akun promosi dalam 3 langkah ringkas—tanpa login, tanpa KTP, dan bebas data pribadi.
                 </p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-xs font-bold shrink-0 self-start sm:self-auto">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-                <span>Zero-PII &bull; Pelapor Dilindungi</span>
-            </span>
         </div>
 
         {{-- 3-Step Progress Stepper --}}
@@ -61,7 +55,6 @@
                           :class="step >= 1 ? 'bg-[#1E3A8A] text-white' : 'bg-slate-100 text-slate-500'">1</span>
                     <div class="min-w-0">
                         <p class="text-xs sm:text-sm font-bold truncate" :class="step >= 1 ? 'text-[#0F172A]' : 'text-slate-400'">Klasifikasi Target</p>
-                        <p class="hidden sm:block text-xs text-slate-500 truncate">URL / Rekening / Akun</p>
                     </div>
                 </li>
                 <li class="flex items-center gap-2.5">
@@ -69,7 +62,6 @@
                           :class="step >= 2 ? 'bg-[#1E3A8A] text-white' : 'bg-slate-100 text-slate-500'">2</span>
                     <div class="min-w-0">
                         <p class="text-xs sm:text-sm font-bold truncate" :class="step >= 2 ? 'text-[#0F172A]' : 'text-slate-400'">Bukti &amp; Perisai Privasi</p>
-                        <p class="hidden sm:block text-xs text-slate-500 truncate">EXIF Strip &amp; SHA-256</p>
                     </div>
                 </li>
                 <li class="flex items-center gap-2.5">
@@ -77,7 +69,6 @@
                           :class="step >= 3 ? 'bg-[#1E3A8A] text-white' : 'bg-slate-100 text-slate-500'">3</span>
                     <div class="min-w-0">
                         <p class="text-xs sm:text-sm font-bold truncate" :class="step >= 3 ? 'text-[#0F172A]' : 'text-slate-400'">Konfirmasi &amp; Tiket</p>
-                        <p class="hidden sm:block text-xs text-slate-500 truncate">Terbitkan Kode Anonim</p>
                     </div>
                 </li>
             </ol>
@@ -183,24 +174,6 @@
                            required
                            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 text-sm font-mono text-[#0F172A] placeholder:text-slate-400 outline-none transition-all">
 
-                    {{-- Live Automatic URL Defanging Banner --}}
-                    <div class="p-3.5 rounded-xl border transition-colors"
-                         :class="defangedPreview ? 'bg-blue-50/60 border-blue-200 text-[#0F172A]' : 'bg-slate-50 border-slate-200 text-slate-500'">
-                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="px-2 py-0.5 rounded-md font-bold text-[11px] shrink-0"
-                                      :class="defangedPreview ? 'bg-emerald-100 text-[#059669]' : 'bg-slate-200 text-slate-600'">
-                                    Auto-Defang Aktif
-                                </span>
-                                <span x-show="defangedPreview" x-cloak class="font-mono font-bold text-[#0F172A] break-all" x-text="defangedPreview"></span>
-                                <span x-show="!defangedPreview" class="text-slate-500">
-                                    Tautan berbahaya otomatis dinonaktifkan (<code class="font-mono text-slate-700">hxxps://situs[.]com</code>)
-                                </span>
-                            </div>
-                            <span x-show="defangedPreview" x-cloak class="text-[11px] font-medium text-[#059669] shrink-0">Aman &bull; Tidak dapat diklik</span>
-                        </div>
-                    </div>
-
                     {{-- Live Duplicate Detection Banner --}}
                     <div x-show="duplicateMatch" x-cloak class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-950 space-y-1">
                         <p class="font-bold flex items-center gap-1.5">
@@ -230,10 +203,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="modus_classification" class="block text-sm font-semibold text-slate-700">Klasifikasi Modus</label>
-                            <span class="text-[11px] font-semibold text-[#059669]">Terisi otomatis</span>
-                        </div>
+                        <label for="modus_classification" class="block text-sm font-semibold text-slate-700">Klasifikasi Modus</label>
                         <select id="modus_classification"
                                 name="modus_classification"
                                 x-model="modusClassification"

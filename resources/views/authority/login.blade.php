@@ -47,53 +47,17 @@
             <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 right-0 w-80 h-80 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none"></div>
 
-            {{-- Floating Top Status Pill --}}
-            <div class="relative z-10">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs hover:border-blue-300 transition-colors">
-                    <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
-                    <span>Pusat Koordinasi Intelijen Sipil &amp; Penindakan Ruang Digital</span>
-                </a>
-            </div>
+            <div class="relative z-10"></div>
 
-            {{-- Editorial Headline & Two Crisp Daylight Cards --}}
+            {{-- Editorial Headline --}}
             <div class="relative z-10 space-y-8 max-w-xl">
                 <div class="space-y-3">
-                    <div class="inline-flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-[#1E3A8A]">
-                        <span class="w-6 h-0.5 bg-[#2563EB] rounded-full"></span>
-                        <span>JagaRuang &bull; Portal Otoritas</span>
-                    </div>
                     <h2 class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#0F172A]">
                         Kolaborasi Lintas Otoritas untuk Memutus Rantai Perjudian Daring Secara Cepat &amp; Akuntabel.
                     </h2>
                     <p class="text-sm text-slate-600 leading-relaxed">
                         Ribuan laporan warga dikonsolidasi otomatis per target unik, dibersihkan metadata pribadinya, dan dikemas menjadi dossier eksekusi siap pakai.
                     </p>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="p-4 rounded-2xl bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-xs space-y-1.5">
-                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-sm font-bold text-[#0F172A]">Konsolidasi Duplikat Cerdas</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Laporan mirror &amp; rekening berulang digabung otomatis ke satu berkas prioritas ber-SHA-256.
-                        </p>
-                    </div>
-
-                    <div class="p-4 rounded-2xl bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-xs space-y-1.5">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-sm font-bold text-[#0F172A]">Sinergi 4 Instansi</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">
-                            Ruang kerja terpisah untuk Verifikator, Komdigi, Dittipidsiber Polri, &amp; PPATK.
-                        </p>
-                    </div>
                 </div>
             </div>
 
@@ -147,38 +111,6 @@
                             {{ $errors->first() }}
                         </div>
                     @endif
-
-                    {{-- One-Click Open Evaluation Mode (Zero Credential Friction) --}}
-                    <div class="p-4 rounded-2xl bg-blue-50/60 border border-blue-200/80 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-[#1E3A8A]">Akses Cepat Lintas Instansi (1-Klik)</span>
-                            <span class="px-2 py-0.5 rounded-full bg-white border border-blue-200 text-[#059669] text-[10px] font-bold">
-                                Mode Evaluasi Terbuka
-                            </span>
-                        </div>
-                        <p class="text-[11px] text-slate-600 leading-relaxed">
-                            Klik salah satu instansi di bawah untuk langsung masuk dan mencoba antrean prioritas, dossier PDF/CSV, serta alur verifikasi tanpa mengetik kredensial.
-                        </p>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            @foreach ($roles as $evalRole)
-                                <form method="POST" action="{{ route('login.quick') }}">
-                                    @csrf
-                                    <input type="hidden" name="selected_role" value="{{ $evalRole->value }}">
-                                    <button type="submit"
-                                            class="w-full py-2.5 px-2 rounded-xl bg-white hover:bg-[#1E3A8A] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#1E3A8A] text-xs font-bold shadow-2xs transition-all cursor-pointer">
-                                        {{ $evalRole->shortLabel() }} &rarr;
-                                    </button>
-                                </form>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    {{-- Divider --}}
-                    <div class="relative flex items-center">
-                        <div class="flex-grow border-t border-slate-200"></div>
-                        <span class="shrink mx-3 text-[11px] font-semibold text-slate-400">atau masuk dengan email dinas</span>
-                        <div class="flex-grow border-t border-slate-200"></div>
-                    </div>
 
                     <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
                         @csrf
@@ -285,16 +217,9 @@
                         <button type="submit"
                                 :class="currentMeta.buttonClass"
                                 class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
-                            Masuk ke Ruang Kerja Otoritas &rarr;
+                            Masuk ke Ruang Kerja Otoritas
                         </button>
                     </form>
-                </div>
-
-                <div class="mt-5 text-center">
-                    <a href="{{ route('home') }}"
-                       class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#2563EB] transition-colors">
-                        <span>&larr; Kembali ke Portal Publik</span>
-                    </a>
                 </div>
             </div>
 

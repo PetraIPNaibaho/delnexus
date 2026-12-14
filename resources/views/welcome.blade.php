@@ -11,11 +11,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
                 {{-- Left Column: Human-Centered Editorial Hero --}}
                 <div class="lg:col-span-6 space-y-6 lg:pt-4">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-slate-200/90 text-xs font-semibold text-[#1E3A8A] shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
-                        <span>Layanan Publik Anonim &bull; Tanpa Login &amp; Tanpa KTP</span>
-                    </div>
-
                     <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.15] text-[#0F172A]">
                         Lindungi Ruang Digital Kita. Cek &amp; Laporkan Judi Online Secara <span class="text-[#2563EB]">Anonim</span>.
                     </h1>
@@ -40,22 +35,6 @@
                             <span>Lacak Kode Tiket</span>
                         </a>
                     </div>
-
-                    {{-- Crisp 3-Pillar Civic Trust Strip --}}
-                    <div class="grid grid-cols-3 gap-3 pt-4 border-t border-slate-200/80 max-w-xl">
-                        <div class="space-y-0.5">
-                            <p class="text-xs font-bold text-[#0F172A]">Privasi Terjaga</p>
-                            <p class="text-[11px] text-slate-500 leading-snug">Metadata GPS &amp; EXIF foto dihapus otomatis</p>
-                        </div>
-                        <div class="space-y-0.5">
-                            <p class="text-xs font-bold text-[#0F172A]">Bukti Tervalidasi</p>
-                            <p class="text-[11px] text-slate-500 leading-snug">Sidik jari SHA-256 &amp; tautan non-aktif</p>
-                        </div>
-                        <div class="space-y-0.5">
-                            <p class="text-xs font-bold text-[#0F172A]">Lacak Transparan</p>
-                            <p class="text-[11px] text-slate-500 leading-snug">Pantau progres hingga blokir selesai</p>
-                        </div>
-                    </div>
                 </div>
 
                 {{-- Right Column: Prominent Live Threat & Account Checker Card --}}
@@ -71,10 +50,6 @@
                                     Tempel URL mencurigakan, nomor rekening/e-wallet, atau <code class="font-mono text-xs text-slate-700">@username</code> untuk melihat status risikonya secara instan.
                                 </p>
                             </div>
-                            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#059669] text-[11px] font-bold shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
-                                Instan
-                            </span>
                         </div>
 
                         <form @submit.prevent="search()" class="space-y-3">

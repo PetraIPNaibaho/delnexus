@@ -295,7 +295,7 @@ class JagaRuangWorkflowTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Portal Masuk Terpadu Otoritas')
-            ->assertSee('Akses Cepat Lintas Instansi (1-Klik)')
+            ->assertDontSee('Akses Cepat Lintas Instansi (1-Klik)')
             ->assertSee('Verifikator')
             ->assertSee('Komdigi')
             ->assertSee('Polri')
