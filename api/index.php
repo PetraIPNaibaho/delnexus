@@ -48,6 +48,20 @@ foreach ($serverlessEnvDefaults as $key => $value) {
     }
 }
 
+// When running on Vercel without an external database (DB_CONNECTION unset or sqlite),
+// point SQLite to writable /tmp/database.sqlite so the app works immediately out of the box.
+$dbConnection = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? getenv('DB_CONNECTION');
+if ($dbConnection === false || $dbConnection === '' || $dbConnection === 'sqlite') {
+    $tmpSqlitePath = '/tmp/database.sqlite';
+    if (! file_exists($tmpSqlitePath)) {
+        @touch($tmpSqlitePath);
+    }
+
+    putenv("DB_DATABASE={$tmpSqlitePath}");
+    $_ENV['DB_DATABASE'] = $tmpSqlitePath;
+    $_SERVER['DB_DATABASE'] = $tmpSqlitePath;
+}
+
 // Normalize SCRIPT_NAME / PHP_SELF so Symfony/Laravel does not strip the "/api"
 // prefix from application routes such as /api/check or /api/v1/public-threats.
 $_SERVER['SCRIPT_NAME'] = '/index.php';
