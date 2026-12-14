@@ -50,15 +50,10 @@
             <div class="relative z-10"></div>
 
             {{-- Editorial Headline --}}
-            <div class="relative z-10 space-y-8 max-w-xl">
-                <div class="space-y-3">
-                    <h2 class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#0F172A]">
-                        Kolaborasi Lintas Otoritas untuk Memutus Rantai Perjudian Daring Secara Cepat &amp; Akuntabel.
-                    </h2>
-                    <p class="text-sm text-slate-600 leading-relaxed">
-                        Ribuan laporan warga dikonsolidasi otomatis per target unik, dibersihkan metadata pribadinya, dan dikemas menjadi dossier eksekusi siap pakai.
-                    </p>
-                </div>
+            <div class="relative z-10 max-w-xl">
+                <h2 class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#0F172A]">
+                    Kolaborasi Lintas Otoritas untuk Memutus Rantai Perjudian Daring Secara Cepat &amp; Akuntabel.
+                </h2>
             </div>
 
             <div class="relative z-10 text-xs text-slate-500">

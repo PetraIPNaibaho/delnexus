@@ -36,15 +36,10 @@
     <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16"
              x-data="reportWizard(@js($wizardConfig))">
         {{-- Clean Institutional Page Heading --}}
-        <div class="mb-6">
-            <div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-                    Lapor Anonim
-                </h1>
-                <p class="text-sm text-slate-600 mt-1 max-w-2xl">
-                    Laporkan situs judi daring, rekening penampung, atau akun promosi dalam 3 langkah ringkas—tanpa login, tanpa KTP, dan bebas data pribadi.
-                </p>
-            </div>
+        <div class="mb-5">
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                Lapor Anonim
+            </h1>
         </div>
 
         {{-- 3-Step Progress Stepper --}}
@@ -219,9 +214,8 @@
                 <div class="pt-4 border-t border-slate-100 flex justify-end">
                     <button type="button"
                             @click="nextStep()"
-                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
+                            class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
                         <span>Lanjut ke Bukti &amp; Perisai Privasi</span>
-                        <span>&rarr;</span>
                     </button>
                 </div>
             </div>
@@ -394,8 +388,8 @@
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
                     <button type="button"
                             @click="prevStep()"
-                            class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition-colors cursor-pointer">
-                        &larr; Kembali
+                            class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition-colors cursor-pointer">
+                        Kembali
                     </button>
                     <button type="button"
                             @click="nextStep()"
@@ -474,8 +468,8 @@
                 <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
                     <button type="button"
                             @click="prevStep()"
-                            class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition-colors cursor-pointer">
-                        &larr; Kembali
+                            class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition-colors cursor-pointer">
+                        Kembali
                     </button>
                     <button type="submit"
                             class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">

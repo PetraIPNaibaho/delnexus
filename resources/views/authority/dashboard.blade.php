@@ -187,7 +187,7 @@
                                 <th class="py-3.5 px-4">Kategori &amp; Sumber</th>
                                 <th class="py-3.5 px-4">Konsolidasi &amp; Berkas</th>
                                 <th class="py-3.5 px-4">Status</th>
-                                <th class="py-3.5 px-5 text-right">Aksi</th>
+                                <th class="py-3.5 px-5 text-right" aria-label="Aksi"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
@@ -250,9 +250,8 @@
                                                 <span>Berkas</span>
                                             </button>
                                             <a href="{{ route('authority.reports.show', $report) }}"
-                                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E3A8A] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors">
-                                                <span>Verifikasi</span>
-                                                <span>&rarr;</span>
+                                               class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1E3A8A] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors">
+                                                Verifikasi
                                             </a>
                                         </div>
                                     </td>

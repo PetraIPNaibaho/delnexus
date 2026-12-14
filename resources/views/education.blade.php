@@ -1,9 +1,6 @@
 <x-layouts.app title="Panduan Perlindungan & Edukasi Anti-Phishing — JagaRuang">
     <section class="daylight-hero-bg border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-[#1E3A8A] mb-3">
-                Panduan Perlindungan Masyarakat
-            </span>
             <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]">
                 Edukasi Anti-Phishing &amp; Perlindungan Ruang Digital
             </h1>
@@ -16,13 +13,7 @@
     <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 pb-16">
         {{-- Digital Safety Guide: Spotting Gambling Traps & Phishing --}}
         <div class="space-y-5">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">Panduan Keamanan Digital</span>
-                <h2 class="text-2xl font-extrabold text-[#0F172A] mt-1">Cara Mengenali &amp; Menghindari Jerat Judi Daring</h2>
-                <p class="text-sm text-slate-600 mt-1">
-                    Kenali pola umum yang digunakan jaringan bandar untuk menipu pelajar, mahasiswa, dan keluarga di ruang digital.
-                </p>
-            </div>
+            <h2 class="text-2xl font-extrabold text-[#0F172A]">Cara Mengenali &amp; Menghindari Jerat Judi Daring</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-3">
