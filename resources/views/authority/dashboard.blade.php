@@ -8,22 +8,27 @@
         <section class="daylight-hero-bg border-b border-slate-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                    <div class="space-y-1.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="px-3 py-1 rounded-full border text-xs font-bold {{ auth()->user()->role->badgeClasses() }}">
-                                {{ auth()->user()->role->workspaceTitle() }}
-                            </span>
-                            <span class="font-mono text-xs text-[#059669] font-semibold">
-                                {{ auth()->user()->badge_number }}
-                            </span>
-                            <span class="text-xs text-slate-500">&bull; {{ auth()->user()->agency }}</span>
+                    <div class="flex items-start gap-4">
+                        <img src="{{ asset('images/jaga-ruang-favicon.png') }}"
+                             alt="JagaRuang"
+                             class="hidden sm:block h-11 w-11 rounded-xl border border-slate-200/90 bg-white p-1.5 object-contain shadow-2xs shrink-0 mt-0.5">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full border text-xs font-bold {{ auth()->user()->role->badgeClasses() }}">
+                                    {{ auth()->user()->role->workspaceTitle() }}
+                                </span>
+                                <span class="font-mono text-xs text-[#059669] font-semibold">
+                                    {{ auth()->user()->badge_number }}
+                                </span>
+                                <span class="text-xs text-slate-500">&bull; {{ auth()->user()->agency }}</span>
+                            </div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
+                                Antrean Prioritas &amp; Konsolidasi Dossier Otoritas
+                            </h1>
+                            <p class="text-sm text-slate-600 max-w-2xl">
+                                {{ auth()->user()->role->workspaceFocus() }}
+                            </p>
                         </div>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-                            Antrean Prioritas &amp; Konsolidasi Dossier Otoritas
-                        </h1>
-                        <p class="text-sm text-slate-600 max-w-2xl">
-                            {{ auth()->user()->role->workspaceFocus() }}
-                        </p>
                     </div>
 
                     {{-- One-Click Official Dossier Export Actions --}}

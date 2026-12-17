@@ -11,6 +11,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }}</title>
     <meta name="description" content="{{ $description }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/jaga-ruang-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/jaga-ruang-favicon.png') }}">
     <x-assets />
 </head>
 <body class="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans selection:bg-[#2563EB] selection:text-white pt-1">
@@ -21,23 +23,11 @@
     <header x-data="{ mobileOpen: false }" class="sticky top-1 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 gap-4">
-                {{-- Bespoke Geometric SVG Emblem & Wordmark --}}
-                <a href="{{ route('home') }}" class="flex items-center gap-3 group shrink-0">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] flex items-center justify-center shadow-xs ring-1 ring-blue-900/10 group-hover:shadow-md transition-all">
-                        <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <path d="M16 3L27 7.4V15.3C27 22.1 22.3 27.3 16 29.5C9.7 27.3 5 22.1 5 15.3V7.4L16 3Z" fill="white" fill-opacity="0.14" stroke="white" stroke-width="1.8" stroke-linejoin="round" />
-                            <path d="M16 7.5L22.5 10.2V15.1C22.5 19.4 19.7 22.9 16 24.4C12.3 22.9 9.5 19.4 9.5 15.1V10.2L16 7.5Z" fill="white" fill-opacity="0.1" />
-                            <path d="M12.2 15.9L14.9 18.6L20.2 13.1" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
-                    <div class="leading-tight">
-                        <span class="block text-lg font-extrabold tracking-tight text-[#0F172A]">
-                            Jaga<span class="text-[#1E3A8A]">Ruang</span>
-                        </span>
-                        <span class="block text-[11px] font-medium text-slate-500">
-                            Tata Kelola &amp; Pelaporan Ruang Digital
-                        </span>
-                    </div>
+                {{-- Official JagaRuang Brand Logo --}}
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0" aria-label="JagaRuang — Beranda">
+                    <img src="{{ asset('images/jaga-ruang-logo.png') }}"
+                         alt="JagaRuang"
+                         class="h-9 sm:h-10 w-auto object-contain transition-opacity group-hover:opacity-90">
                 </a>
 
                 {{-- Primary Citizen Navigation (3 Core Routes + Protection Guide) --}}
@@ -146,15 +136,11 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
                 {{-- Column 1: Brand & Civic Mission --}}
                 <div class="md:col-span-5 space-y-3.5">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] flex items-center justify-center shadow-2xs">
-                            <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                                <path d="M16 3L27 7.4V15.3C27 22.1 22.3 27.3 16 29.5C9.7 27.3 5 22.1 5 15.3V7.4L16 3Z" fill="white" fill-opacity="0.14" stroke="white" stroke-width="2" stroke-linejoin="round" />
-                                <path d="M12.2 15.9L14.9 18.6L20.2 13.1" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
-                        </div>
-                        <span class="text-lg font-extrabold text-[#0F172A] tracking-tight">Jaga<span class="text-[#1E3A8A]">Ruang</span></span>
-                    </div>
+                    <a href="{{ route('home') }}" class="inline-flex items-center">
+                        <img src="{{ asset('images/jaga-ruang-logo.png') }}"
+                             alt="JagaRuang"
+                             class="h-8 w-auto object-contain">
+                    </a>
                     <p class="text-sm text-slate-600 leading-relaxed max-w-md">
                         Platform kolaborasi masyarakat dan otoritas untuk mewujudkan ruang digital Indonesia yang bersih, aman, dan terlindungi dari praktik perjudian daring serta penipuan digital.
                     </p>

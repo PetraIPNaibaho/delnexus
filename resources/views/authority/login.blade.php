@@ -32,6 +32,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Portal Masuk Terpadu Otoritas — JagaRuang</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/jaga-ruang-favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/jaga-ruang-favicon.png') }}">
     <x-assets />
 </head>
 <body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#2563EB] selection:text-white pt-1">
@@ -76,14 +78,12 @@
             {{-- Top Institutional Brand Pill --}}
             <div class="flex justify-center sm:justify-end">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs hover:border-blue-300 transition-colors">
-                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] flex items-center justify-center">
-                        <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
-                            <path d="M16 3L27 7.4V15.3C27 22.1 22.3 27.3 16 29.5C9.7 27.3 5 22.1 5 15.3V7.4L16 3Z" fill="white" fill-opacity="0.14" stroke="white" stroke-width="2" stroke-linejoin="round" />
-                            <path d="M12.2 15.9L14.9 18.6L20.2 13.1" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/jaga-ruang-logo.png') }}"
+                         alt="JagaRuang"
+                         class="h-8 w-auto object-contain shrink-0">
+                    <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
                     <div class="leading-tight text-left">
-                        <span class="block text-xs font-extrabold text-[#0F172A]">JagaRuang &bull; Portal Otoritas</span>
+                        <span class="block text-xs font-extrabold text-[#0F172A]">Portal Otoritas</span>
                         <span class="block text-[11px] font-medium text-slate-500">Tata Kelola Ruang Digital Nasional</span>
                     </div>
                 </a>

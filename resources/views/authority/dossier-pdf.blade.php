@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Laporan Rekapitulasi Bukti Digital — {{ $dossierNumber }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/jaga-ruang-favicon.png') }}">
     <x-assets :with-scripts="false" />
 </head>
 <body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased">

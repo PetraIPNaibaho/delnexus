@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Surat Keterangan Tindak Lanjut — {{ $report->tracking_token }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/jaga-ruang-favicon.png') }}">
     <x-assets :with-scripts="false" />
 </head>
 <body class="bg-[#F8FAFC] text-[#0F172A] font-sans antialiased">
@@ -29,12 +30,9 @@
         <div class="px-8 py-7 border-b-2 border-[#1E3A8A] bg-slate-50/70 print:bg-white">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div class="flex items-start gap-3.5">
-                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#1E3A8A] to-[#2563EB] flex items-center justify-center shrink-0">
-                        <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
-                            <path d="M16 3L27 7.4V15.3C27 22.1 22.3 27.3 16 29.5C9.7 27.3 5 22.1 5 15.3V7.4L16 3Z" fill="white" fill-opacity="0.14" stroke="white" stroke-width="1.8" stroke-linejoin="round" />
-                            <path d="M12.2 15.9L14.9 18.6L20.2 13.1" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                    </div>
+                    <img src="{{ asset('images/jaga-ruang-favicon.png') }}"
+                         alt="JagaRuang"
+                         class="w-12 h-12 rounded-xl border border-slate-200 bg-white p-1.5 object-contain shrink-0">
                     <div>
                         <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1E3A8A]">
                             JagaRuang &bull; Layanan Pelaporan Publik Ruang Digital
