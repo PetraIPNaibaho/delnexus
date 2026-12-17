@@ -44,21 +44,26 @@
         {{-- ================================================================= --}}
         {{-- LEFT PANEL (50%): Institutional Daylight Context & Value Pillars  --}}
         {{-- ================================================================= --}}
-        <section class="relative hidden lg:flex flex-col justify-between p-10 xl:p-14 overflow-hidden daylight-hero-bg lg:border-r border-slate-200/80">
+        <section class="relative flex flex-col justify-between p-8 sm:p-10 xl:p-14 overflow-hidden daylight-hero-bg border-b lg:border-b-0 lg:border-r border-slate-200/80">
             <div class="absolute inset-0 dot-grid-daylight opacity-40 pointer-events-none"></div>
             <div class="absolute -top-24 -left-24 w-96 h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 right-0 w-80 h-80 bg-emerald-200/30 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="relative z-10"></div>
+            <div class="hidden lg:block relative z-10"></div>
 
-            {{-- Editorial Headline --}}
-            <div class="relative z-10 max-w-xl">
-                <h2 class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#0F172A]">
+            {{-- Brand Logo & Editorial Headline --}}
+            <div class="relative z-10 flex flex-col items-start max-w-xl">
+                <a href="{{ route('home') }}" class="inline-block mb-6 sm:mb-8" aria-label="JagaRuang — Kembali ke Beranda">
+                    <img src="{{ asset('images/jaga-ruang-logo.png') }}"
+                         alt="JagaRuang"
+                         class="h-14 sm:h-16 md:h-20 w-auto object-contain">
+                </a>
+                <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#0F172A]">
                     Kolaborasi Lintas Otoritas untuk Memutus Rantai Perjudian Daring Secara Cepat &amp; Akuntabel.
                 </h2>
             </div>
 
-            <div class="relative z-10 text-xs text-slate-500">
+            <div class="relative z-10 text-xs text-slate-500 mt-6 lg:mt-0">
                 Mendukung transparansi pelayanan publik &amp; akuntabilitas tata kelola digital (SDG 16).
             </div>
         </section>
@@ -75,19 +80,7 @@
                         return this.rolesMeta[this.role] || this.rolesMeta.verifier;
                     }
                  }">
-            {{-- Top Institutional Brand Pill --}}
-            <div class="flex justify-center sm:justify-end">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-2xs hover:border-blue-300 transition-colors">
-                    <img src="{{ asset('images/jaga-ruang-logo.png') }}"
-                         alt="JagaRuang"
-                         class="h-8 w-auto object-contain shrink-0">
-                    <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
-                    <div class="leading-tight text-left">
-                        <span class="block text-xs font-extrabold text-[#0F172A]">Portal Otoritas</span>
-                        <span class="block text-[11px] font-medium text-slate-500">Tata Kelola Ruang Digital Nasional</span>
-                    </div>
-                </a>
-            </div>
+            <div class="hidden lg:block"></div>
 
             {{-- Centered Multi-Role Login Card --}}
             <div class="w-full max-w-lg mx-auto my-6">
