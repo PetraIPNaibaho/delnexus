@@ -121,6 +121,81 @@ class AuthController extends Controller
     }
 
     /**
+     * Initiate Google or Apple SSO authentication (uses Laravel Socialite when configured,
+     * otherwise runs seamless Demo SSO for the currently selected authority role).
+     */
+    public function socialRedirect(Request $request, string $provider): RedirectResponse
+    {
+        $selectedRole = UserRole::tryFrom((string) $request->input('selected_role', 'verifier'))
+            ?? UserRole::Verifier;
+
+        $request->session()->put('social_selected_role', $selectedRole->value);
+
+        $clientId = config("services.{$provider}.client_id");
+        if (filled($clientId) && class_exists(\Laravel\Socialite\Facades\Socialite::class)) {
+            return \Laravel\Socialite\Facades\Socialite::driver($provider)->redirect();
+        }
+
+        return redirect()->route('login.social.callback', [
+            'provider' => $provider,
+            'selected_role' => $selectedRole->value,
+        ]);
+    }
+
+    /**
+     * Handle Google or Apple SSO callback (supports real Socialite payload or Demo SSO evaluation).
+     */
+    public function socialCallback(Request $request, string $provider): RedirectResponse
+    {
+        $roleValue = (string) ($request->query('selected_role')
+            ?: $request->session()->pull('social_selected_role', 'verifier'));
+        $selectedRole = UserRole::tryFrom($roleValue) ?? UserRole::Verifier;
+        $providerLabel = $provider === 'apple' ? 'Apple' : 'Google';
+        $profile = $this->defaultOfficerProfile($selectedRole);
+
+        $email = $profile['email'];
+        $name = $profile['name'];
+
+        $clientId = config("services.{$provider}.client_id");
+        if (
+            filled($clientId)
+            && $request->has('code')
+            && class_exists(\Laravel\Socialite\Facades\Socialite::class)
+        ) {
+            $socialUser = \Laravel\Socialite\Facades\Socialite::driver($provider)->user();
+            $email = mb_strtolower(trim((string) ($socialUser->getEmail() ?: $email)));
+            $name = trim((string) ($socialUser->getName() ?: $name));
+        }
+
+        $user = User::query()->firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => $name,
+                'password' => Hash::make(Str::random(24)),
+                'role' => $selectedRole,
+                'agency' => $profile['agency'],
+                'badge_number' => $profile['badge_number'],
+                'email_verified_at' => now(),
+            ],
+        );
+
+        if ($user->role !== $selectedRole) {
+            $user->update([
+                'role' => $selectedRole,
+                'agency' => $profile['agency'],
+                'badge_number' => $profile['badge_number'],
+            ]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()
+            ->route('authority.dashboard')
+            ->with('status_updated', "Masuk melalui SSO {$providerLabel} sebagai {$user->role->label()} ({$user->agency}).");
+    }
+
+    /**
      * Seamlessly switch the active officer's agency role directly from the authority dashboard.
      */
     public function switchRole(Request $request): RedirectResponse

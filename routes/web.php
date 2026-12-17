@@ -34,10 +34,16 @@ Route::get('/lacak/surat-keterangan/{token}', [TrackingController::class, 'resol
 Route::get('/lacak/dokumen/{document}/unduh', [TrackingController::class, 'downloadPublicDocument'])
     ->name('tracking.documents.download');
 
-// Verifier & Authority Officer Authentication (Standard + 1-Click Open Evaluation)
+// Verifier & Authority Officer Authentication (Standard, 1-Click Evaluation & Social SSO Demo)
 Route::get('/petugas/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/petugas/login', [AuthController::class, 'login'])->name('login.store');
 Route::post('/petugas/akses-cepat', [AuthController::class, 'quickLogin'])->name('login.quick');
+Route::match(['get', 'post'], '/petugas/auth/{provider}/redirect', [AuthController::class, 'socialRedirect'])
+    ->whereIn('provider', ['google', 'apple'])
+    ->name('login.social.redirect');
+Route::get('/petugas/auth/{provider}/callback', [AuthController::class, 'socialCallback'])
+    ->whereIn('provider', ['google', 'apple'])
+    ->name('login.social.callback');
 Route::post('/petugas/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');

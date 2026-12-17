@@ -296,10 +296,41 @@ class JagaRuangWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee('Portal Masuk Terpadu Otoritas')
             ->assertDontSee('Akses Cepat Lintas Instansi (1-Klik)')
+            ->assertDontSee('nama@jagaruang.id')
+            ->assertDontSee('nama@komdigi.go.id')
+            ->assertDontSee('nrp@polri.go.id')
+            ->assertDontSee('nama@ppatk.go.id')
+            ->assertSee('atau masuk dengan')
+            ->assertSee('Google')
+            ->assertSee('Apple')
             ->assertSee('Verifikator')
             ->assertSee('Komdigi')
             ->assertSee('Polri')
             ->assertSee('PPATK');
+
+        // Google SSO Demo signs into the currently selected role seamlessly.
+        $this->followingRedirects()
+            ->post(route('login.social.redirect', ['provider' => 'google']), [
+                'selected_role' => UserRole::Komdigi->value,
+            ])
+            ->assertOk()
+            ->assertSee('Masuk melalui SSO Google');
+
+        $this->assertAuthenticated();
+        $this->assertSame(UserRole::Komdigi, auth()->user()->role);
+
+        // Apple SSO Demo signs into the currently selected role seamlessly.
+        $this->post(route('logout'));
+        $this->followingRedirects()
+            ->post(route('login.social.redirect', ['provider' => 'apple']), [
+                'selected_role' => UserRole::Ppatk->value,
+            ])
+            ->assertOk()
+            ->assertSee('Masuk melalui SSO Apple');
+
+        $this->assertAuthenticated();
+        $this->assertSame(UserRole::Ppatk, auth()->user()->role);
+        $this->post(route('logout'));
 
         // One-click evaluation login enters PPATK workspace without credentials.
         $this->post(route('login.quick'), [

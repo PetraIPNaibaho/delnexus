@@ -4,22 +4,18 @@
     $roleConfig = [
         'verifier' => [
             'emailLabel' => 'Email Verifikator',
-            'emailPlaceholder' => 'nama@jagaruang.id',
             'buttonClass' => 'bg-[#1E3A8A] hover:bg-[#2563EB]',
         ],
         'komdigi' => [
             'emailLabel' => 'Email Dinas Komdigi',
-            'emailPlaceholder' => 'nama@komdigi.go.id',
             'buttonClass' => 'bg-[#2563EB] hover:bg-[#1E3A8A]',
         ],
         'polri' => [
             'emailLabel' => 'Email Dinas Polri',
-            'emailPlaceholder' => 'nrp@polri.go.id',
             'buttonClass' => 'bg-indigo-700 hover:bg-indigo-800',
         ],
         'ppatk' => [
             'emailLabel' => 'Email Dinas PPATK',
-            'emailPlaceholder' => 'nama@ppatk.go.id',
             'buttonClass' => 'bg-[#059669] hover:bg-emerald-700',
         ],
     ];
@@ -167,8 +163,8 @@
                                    value="{{ old('email') }}"
                                    required
                                    autocomplete="username"
-                                   :placeholder="currentMeta.emailPlaceholder"
-                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 text-sm text-[#0F172A] placeholder:text-slate-400 outline-none transition-all">
+                                   placeholder=""
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/70 focus:bg-white focus:border-[#2563EB] focus:ring-2 focus:ring-blue-600/20 text-sm text-[#0F172A] outline-none transition-all">
                         </div>
 
                         {{-- Password Field with Visibility Toggle --}}
@@ -208,6 +204,43 @@
                             Masuk ke Ruang Kerja Otoritas
                         </button>
                     </form>
+
+                    {{-- Social SSO Divider --}}
+                    <div class="relative flex items-center">
+                        <div class="flex-grow border-t border-gray-200"></div>
+                        <span class="shrink mx-3 text-xs font-medium text-slate-400">atau masuk dengan</span>
+                        <div class="flex-grow border-t border-gray-200"></div>
+                    </div>
+
+                    {{-- Social SSO / OAuth Demo Buttons (Google & Apple) --}}
+                    <div class="grid grid-cols-2 gap-3">
+                        <form method="POST" action="{{ route('login.social.redirect', ['provider' => 'google']) }}">
+                            @csrf
+                            <input type="hidden" name="selected_role" x-model="role">
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center gap-2.5 border border-gray-200 bg-white hover:bg-gray-50 rounded-lg py-2.5 px-4 text-sm font-medium text-gray-700 shadow-2xs transition-colors cursor-pointer">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+                                </svg>
+                                <span>Google</span>
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('login.social.redirect', ['provider' => 'apple']) }}">
+                            @csrf
+                            <input type="hidden" name="selected_role" x-model="role">
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center gap-2.5 border border-gray-200 bg-white hover:bg-gray-50 rounded-lg py-2.5 px-4 text-sm font-medium text-gray-700 shadow-2xs transition-colors cursor-pointer">
+                                <svg class="w-4 h-4 shrink-0 text-black" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
+                                </svg>
+                                <span>Apple</span>
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
 
