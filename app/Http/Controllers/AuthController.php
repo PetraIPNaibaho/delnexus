@@ -121,15 +121,38 @@ class AuthController extends Controller
     }
 
     /**
-     * Initiate Google or Apple SSO authentication (uses Laravel Socialite when configured,
-     * otherwise runs seamless Demo SSO for the currently selected authority role).
+     * Initiate Google or Apple SSO authentication after the user picks/confirms an account
+     * inside the Account Chooser modal (uses Laravel Socialite when configured, otherwise Demo SSO).
      */
     public function socialRedirect(Request $request, string $provider): RedirectResponse
     {
-        $selectedRole = UserRole::tryFrom((string) $request->input('selected_role', 'verifier'))
+        $validated = $request->validate([
+            'selected_role' => ['nullable', Rule::enum(UserRole::class)],
+            'social_email' => ['nullable', 'email', 'max:255'],
+            'social_name' => ['nullable', 'string', 'max:120'],
+            'hide_email' => ['nullable', 'boolean'],
+        ], [
+            'social_email.email' => 'Format alamat email akun tidak valid.',
+        ]);
+
+        $selectedRole = UserRole::tryFrom((string) ($validated['selected_role'] ?? 'verifier'))
             ?? UserRole::Verifier;
 
         $request->session()->put('social_selected_role', $selectedRole->value);
+
+        if (filled($validated['social_email'] ?? null)) {
+            $request->session()->put('social_chosen_email', mb_strtolower(trim((string) $validated['social_email'])));
+        } else {
+            $request->session()->forget('social_chosen_email');
+        }
+
+        if (filled($validated['social_name'] ?? null)) {
+            $request->session()->put('social_chosen_name', trim((string) $validated['social_name']));
+        } else {
+            $request->session()->forget('social_chosen_name');
+        }
+
+        $request->session()->put('social_hide_email', (bool) ($validated['hide_email'] ?? false));
 
         $clientId = config("services.{$provider}.client_id");
         if (filled($clientId) && class_exists(\Laravel\Socialite\Facades\Socialite::class)) {
@@ -143,7 +166,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle Google or Apple SSO callback (supports real Socialite payload or Demo SSO evaluation).
+     * Handle Google or Apple SSO callback (supports real Socialite payload or Account Chooser Demo SSO).
      */
     public function socialCallback(Request $request, string $provider): RedirectResponse
     {
@@ -153,8 +176,17 @@ class AuthController extends Controller
         $providerLabel = $provider === 'apple' ? 'Apple' : 'Google';
         $profile = $this->defaultOfficerProfile($selectedRole);
 
-        $email = $profile['email'];
-        $name = $profile['name'];
+        $chosenEmail = $request->session()->pull('social_chosen_email');
+        $chosenName = $request->session()->pull('social_chosen_name');
+        $hideEmail = (bool) $request->session()->pull('social_hide_email', false);
+
+        $email = is_string($chosenEmail) && $chosenEmail !== '' ? $chosenEmail : $profile['email'];
+        $name = is_string($chosenName) && $chosenName !== '' ? $chosenName : null;
+
+        if ($provider === 'apple' && $hideEmail) {
+            $relayHash = substr(hash('sha256', $email.'-'.$selectedRole->value), 0, 10);
+            $email = "jagaruang.{$relayHash}@privaterelay.appleid.com";
+        }
 
         $clientId = config("services.{$provider}.client_id");
         if (
@@ -164,7 +196,13 @@ class AuthController extends Controller
         ) {
             $socialUser = \Laravel\Socialite\Facades\Socialite::driver($provider)->user();
             $email = mb_strtolower(trim((string) ($socialUser->getEmail() ?: $email)));
-            $name = trim((string) ($socialUser->getName() ?: $name));
+            $name = trim((string) ($socialUser->getName() ?: ($name ?? $profile['name'])));
+        }
+
+        if ($name === null) {
+            $name = $email === $profile['email']
+                ? $profile['name']
+                : (Str::headline(str_replace(['.', '_', '-'], ' ', Str::before($email, '@'))) ?: $selectedRole->label());
         }
 
         $user = User::query()->firstOrCreate(
@@ -192,7 +230,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('authority.dashboard')
-            ->with('status_updated', "Masuk melalui SSO {$providerLabel} sebagai {$user->role->label()} ({$user->agency}).");
+            ->with('status_updated', "Masuk melalui SSO {$providerLabel} ({$email}) sebagai {$user->role->label()}.");
     }
 
     /**

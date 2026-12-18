@@ -48,10 +48,11 @@ Seluruh akun di bawah ini merupakan **akun demo/evaluasi** yang dibuat otomatis 
 | **Polri** (`polri`) | Dittipidsiber Bareskrim Polri | `siber@jagaruang.id` | `password` | `POL-419` | Fokus penyelidikan siber & grup Telegram/WA + akses dekripsi kontak darurat |
 | **PPATK** (`ppatk`) | Pusat Pelaporan dan Analisis Transaksi Keuangan (PPATK) | `ppatk@jagaruang.id` | `password` | `PPK-305` | Fokus intelijen aliran dana, rekening bank & e-wallet penampung + akses dekripsi kontak darurat |
 
-### Fitur Evaluasi Cepat (Live Role Switching & One-Click Evaluation)
+### Fitur Evaluasi & Pemisahan Peran (Strict RBAC + Account Chooser SSO)
 
-- **Live Dashboard Role Switching (1-Klik):** Setelah masuk ke `/petugas/dashboard` menggunakan salah satu akun di atas, evaluator dapat langsung berpindah ruang kerja antar 4 instansi (**Verifikator**, **Komdigi**, **Polri**, **PPATK**) melalui bar **"Ganti Peran Instansi (1-Klik)"** di bagian atas dashboard (`POST /petugas/ganti-peran`) tanpa perlu logout dan login ulang.
-- **One-Click Evaluation Login (Backend Route):** Endpoint `POST /petugas/akses-cepat` (`route('login.quick')`) tetap aktif di sisi server dengan parameter `selected_role` (`verifier`, `komdigi`, `polri`, atau `ppatk`) untuk mendukung skenario pengujian cepat/otomatis.
+- **Pemisahan Tugas RBAC Ketat:** Setiap peran memiliki antrean kasus, aksi utama, dan validasi status sendiri di UI maupun backend (`Verifikator` → *Verifikasi & Disposisi*, `Komdigi` → *Blokir / Takedown*, `Polri` → *Proses Lidik / Sidik*, `PPATK` → *Bekukan / Analisis Transaksi*).
+- **Google & Apple Account Chooser:** Pada halaman `/petugas/login`, tombol **Google** dan **Apple** membuka modal pemilih akun (*Pilih akun Google* termasuk *"Gunakan akun lain"* serta *Masuk dengan ID Apple* lengkap dengan opsi *"Sembunyikan Email Saya"*) sesuai peran instansi yang dipilih.
+- **One-Click Evaluation Login (Backend Route):** Endpoint `POST /petugas/akses-cepat` (`route('login.quick')`) tetap aktif di sisi server dengan parameter `selected_role` (`verifier`, `komdigi`, `polri`, atau `ppatk`) untuk mendukung pengujian otomatis.
 
 ### Contoh Kode Tiket Dummy untuk Uji Pelacakan (`/lacak`)
 

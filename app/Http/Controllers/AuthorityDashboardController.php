@@ -29,23 +29,18 @@ class AuthorityDashboardController extends Controller
     ) {}
 
     /**
-     * Display the role-aware priority intelligence verification queue with Smart Duplicate Consolidation
-     * metrics and inline Document Vault drawer.
+     * Display the strictly role-scoped operational workspace and inline Document Vault drawer.
      */
     public function index(Request $request): View
     {
         $user = $request->user();
         $role = $user->role;
-        $scope = $request->query('scope') === 'all' ? 'all' : 'agency';
         $statusFilter = trim((string) $request->query('status', ''));
         $categoryFilter = trim((string) $request->query('category', ''));
         $search = trim((string) $request->query('search', ''));
 
         $agencyBaseQuery = Report::query();
         $this->applyRoleScope($agencyBaseQuery, $role);
-
-        $agencyCount = (clone $agencyBaseQuery)->count();
-        $allCount = Report::query()->count();
 
         $reportsQuery = Report::query()
             ->with([
@@ -56,15 +51,19 @@ class AuthorityDashboardController extends Controller
             ->withCount(['evidences', 'documents'])
             ->priorityQueue();
 
-        if ($scope === 'agency') {
-            $this->applyRoleScope($reportsQuery, $role);
-        }
+        $this->applyRoleScope($reportsQuery, $role);
 
-        if ($statusFilter !== '' && ReportStatus::tryFrom($statusFilter) !== null) {
+        $availableStatuses = $this->filterableStatusesForRole($role);
+        $availableStatusValues = array_map(fn (ReportStatus $s): string => $s->value, $availableStatuses);
+
+        if ($statusFilter !== '' && in_array($statusFilter, $availableStatusValues, true)) {
             $reportsQuery->where('status', $statusFilter);
         }
 
-        if ($categoryFilter !== '' && ReportCategory::tryFrom($categoryFilter) !== null) {
+        $availableCategories = $role->focusCategories();
+        $availableCategoryValues = array_map(fn (ReportCategory $c): string => $c->value, $availableCategories);
+
+        if ($categoryFilter !== '' && in_array($categoryFilter, $availableCategoryValues, true)) {
             $reportsQuery->where('category', $categoryFilter);
         }
 
@@ -86,7 +85,7 @@ class AuthorityDashboardController extends Controller
                 'tracking_token' => $report->tracking_token,
                 'target_defanged' => $report->target_defanged,
                 'category_label' => $report->category->label(),
-                'status_label' => $report->status->label(),
+                'status_label' => $role->statusOptionLabel($report->status),
                 'report_count' => $report->report_count,
                 'primary_sha256' => $report->evidences->first()?->sha256_hash ?? $report->documents->first()?->sha256_hash,
                 'authority' => $report->target_authority ?? $report->category->defaultAuthority(),
@@ -114,47 +113,38 @@ class AuthorityDashboardController extends Controller
             ],
         ]);
 
-        // Single-query SQL aggregate for KPI strip + Smart Duplicate Consolidation stats
-        $summaryBase = $scope === 'agency' ? (clone $agencyBaseQuery) : Report::query();
-        $aggregates = $summaryBase
+        $aggregates = (clone $agencyBaseQuery)
             ->selectRaw(
-                'COUNT(*) as unique_cases, '
-                .'COALESCE(SUM(report_count), 0) as total_crowd_signals, '
-                ."SUM(CASE WHEN status IN ('received', 'verifying') THEN 1 ELSE 0 END) as pending_queue, "
-                ."SUM(CASE WHEN status IN ('verified', 'forwarded') THEN 1 ELSE 0 END) as ready_for_dossier, "
-                ."SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) as resolved_total, "
-                ."SUM(CASE WHEN severity_level = 'critical' AND status NOT IN ('resolved', 'rejected') THEN 1 ELSE 0 END) as critical_cases"
+                'COUNT(*) as total_cases, '
+                ."SUM(CASE WHEN status IN ('received', 'verifying') THEN 1 ELSE 0 END) as pending_verification, "
+                ."SUM(CASE WHEN status = 'verified' THEN 1 ELSE 0 END) as verified_cases, "
+                ."SUM(CASE WHEN status IN ('verified', 'forwarded') THEN 1 ELSE 0 END) as in_progress_enforcement, "
+                ."SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) as resolved_total"
             )
             ->first();
 
-        $uniqueCases = (int) ($aggregates?->unique_cases ?? 0);
-        $totalSignals = (int) ($aggregates?->total_crowd_signals ?? 0);
-        $duplicatesMerged = max(0, $totalSignals - $uniqueCases);
-        $consolidationPercent = $totalSignals > 0
-            ? (int) round(($duplicatesMerged / $totalSignals) * 100)
-            : 0;
-
-        $summary = [
-            'unique_cases' => $uniqueCases,
-            'pending_queue' => (int) ($aggregates?->pending_queue ?? 0),
-            'ready_for_dossier' => (int) ($aggregates?->ready_for_dossier ?? 0),
-            'resolved_total' => (int) ($aggregates?->resolved_total ?? 0),
-            'critical_cases' => (int) ($aggregates?->critical_cases ?? 0),
-            'total_crowd_signals' => $totalSignals,
-            'duplicates_merged' => $duplicatesMerged,
-            'consolidation_percent' => $consolidationPercent,
-        ];
+        $totalCases = (int) ($aggregates?->total_cases ?? 0);
+        $summary = $role === UserRole::Verifier
+            ? [
+                'first_count' => (int) ($aggregates?->pending_verification ?? 0),
+                'second_count' => (int) ($aggregates?->verified_cases ?? 0),
+                'third_count' => $totalCases,
+            ]
+            : [
+                'first_count' => (int) ($aggregates?->in_progress_enforcement ?? 0),
+                'second_count' => (int) ($aggregates?->resolved_total ?? 0),
+                'third_count' => $totalCases,
+            ];
 
         return view('authority.dashboard', [
+            'role' => $role,
             'reports' => $reports,
             'drawerReports' => $drawerReports,
             'summary' => $summary,
-            'statuses' => ReportStatus::cases(),
-            'categories' => ReportCategory::cases(),
-            'roles' => UserRole::cases(),
-            'activeScope' => $scope,
-            'agencyCount' => $agencyCount,
-            'allCount' => $allCount,
+            'kpiLabels' => $role->kpiLabels(),
+            'columnLabels' => $role->tableColumnLabels(),
+            'statuses' => $availableStatuses,
+            'categories' => $availableCategories,
             'filters' => [
                 'status' => $statusFilter,
                 'category' => $categoryFilter,
@@ -164,7 +154,7 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Scope reports to cases operationally relevant for the authenticated officer's agency role.
+     * Strictly scope reports to cases within the authenticated officer's RBAC jurisdiction.
      *
      * @param  Builder<Report>  $query
      */
@@ -172,13 +162,20 @@ class AuthorityDashboardController extends Controller
     {
         if ($role === UserRole::Verifier) {
             $query->whereIn('status', [
-                ReportStatus::Received,
-                ReportStatus::Verifying,
-                ReportStatus::Verified,
+                ReportStatus::Received->value,
+                ReportStatus::Verifying->value,
+                ReportStatus::Verified->value,
             ]);
 
             return;
         }
+
+        // Komdigi, Polri, and PPATK only process verified / forwarded / resolved cases.
+        $query->whereIn('status', [
+            ReportStatus::Verified->value,
+            ReportStatus::Forwarded->value,
+            ReportStatus::Resolved->value,
+        ]);
 
         $categories = array_map(
             fn (ReportCategory $cat): string => $cat->value,
@@ -198,10 +195,48 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Show detailed intelligence inspection page for a single case.
+     * Get the statuses visible in the filter dropdown for a given role.
+     *
+     * @return array<int, ReportStatus>
+     */
+    private function filterableStatusesForRole(UserRole $role): array
+    {
+        if ($role === UserRole::Verifier) {
+            return [
+                ReportStatus::Received,
+                ReportStatus::Verifying,
+                ReportStatus::Verified,
+            ];
+        }
+
+        return [
+            ReportStatus::Verified,
+            ReportStatus::Forwarded,
+            ReportStatus::Resolved,
+        ];
+    }
+
+    /**
+     * Enforce strict RBAC check ensuring the current officer has authority over the given report.
+     */
+    private function ensureRoleCanAccessReport(Request $request, Report $report): void
+    {
+        $user = $request->user();
+
+        if ($user === null || ! $user->role->canHandleReport($report)) {
+            abort(403, 'Anda tidak memiliki wewenang untuk mengakses atau menindak kasus di luar ruang lingkup instansi Anda.');
+        }
+    }
+
+    /**
+     * Show detailed role-scoped action & inspection page for a single case.
      */
     public function show(Request $request, Report $report): View
     {
+        $this->ensureRoleCanAccessReport($request, $report);
+
+        $role = $request->user()->role;
+
         $report->load([
             'evidences' => fn ($query) => $query->latest(),
             'documents.uploader',
@@ -209,13 +244,15 @@ class AuthorityDashboardController extends Controller
             'verifier',
         ]);
 
-        $decryptedContact = $request->user()?->isAuthorityOfficer()
+        $decryptedContact = $request->user()->isAuthorityOfficer()
             ? $report->decryptReporterContact()
             : null;
 
         return view('authority.report-show', [
+            'role' => $role,
+            'detailCopy' => $role->detailCopy(),
             'report' => $report,
-            'statuses' => ReportStatus::cases(),
+            'statuses' => $role->allowedStatuses(),
             'authorities' => [
                 'Komdigi',
                 'Polri (Dittipidsiber)',
@@ -227,14 +264,21 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Update verification/enforcement status and append an immutable audit trail entry.
+     * Update verification/enforcement status strictly within the acting role's RBAC authority.
      */
     public function updateStatus(UpdateReportStatusRequest $request, Report $report): RedirectResponse
     {
+        $this->ensureRoleCanAccessReport($request, $report);
+
         $validated = $request->validated();
         $user = $request->user();
+        $role = $user->role;
         $previousStatus = $report->status;
         $newStatus = ReportStatus::from($validated['status']);
+
+        $targetAuthority = $role->canAssignAuthority()
+            ? $validated['target_authority']
+            : ($report->target_authority ?: $role->defaultAuthorityLabel());
 
         $timestamps = [];
 
@@ -252,21 +296,16 @@ class AuthorityDashboardController extends Controller
 
         $report->update([
             'status' => $newStatus,
-            'target_authority' => $validated['target_authority'],
-            'modus_classification' => $validated['modus_classification'] ?: $report->modus_classification,
+            'target_authority' => $targetAuthority,
+            'modus_classification' => filled($validated['modus_classification'] ?? null)
+                ? $validated['modus_classification']
+                : $report->modus_classification,
             'official_resolution_note' => $validated['official_resolution_note'],
             'verified_by' => $user->id,
             ...$timestamps,
         ]);
 
-        $title = match ($newStatus) {
-            ReportStatus::Verifying => 'Validasi Bukti & Ekstraksi Data',
-            ReportStatus::Verified => 'Bukti Tervalidasi & Siap Diteruskan',
-            ReportStatus::Forwarded => "Berkas Diteruskan ke {$validated['target_authority']}",
-            ReportStatus::Resolved => 'Tindak Lanjut Pemblokiran / Pembekuan Selesai',
-            ReportStatus::Rejected => 'Laporan Ditutup (Tidak Memenuhi Kriteria Bukti)',
-            default => 'Pembaruan Status Penanganan',
-        };
+        $title = $this->auditTitleForAction($role, $newStatus, $targetAuthority);
 
         ReportLog::query()->create([
             'report_id' => $report->id,
@@ -279,16 +318,58 @@ class AuthorityDashboardController extends Controller
             'is_public' => true,
         ]);
 
+        $statusLabel = $role->statusOptionLabel($newStatus);
+        $flashMessage = "Status kasus {$report->tracking_token} berhasil diperbarui menjadi \"{$statusLabel}\".";
+
+        if (! $role->canHandleReport($report->fresh())) {
+            return redirect()
+                ->route('authority.dashboard')
+                ->with('status_updated', $flashMessage);
+        }
+
         return redirect()
             ->route('authority.reports.show', $report)
-            ->with('status_updated', "Status kasus {$report->tracking_token} berhasil diperbarui menjadi \"{$newStatus->label()}\".");
+            ->with('status_updated', $flashMessage);
     }
 
     /**
-     * Upload an official follow-up/resolution document attached by an authority officer.
+     * Build a role-specific Indonesian audit log title for a status transition.
+     */
+    private function auditTitleForAction(UserRole $role, ReportStatus $newStatus, string $targetAuthority): string
+    {
+        return match ($role) {
+            UserRole::Verifier => match ($newStatus) {
+                ReportStatus::Verifying => 'Validasi Bukti & Ekstraksi Data',
+                ReportStatus::Verified => 'Bukti Tervalidasi & Siap Disposisi',
+                ReportStatus::Forwarded => "Disposisi Berkas ke {$targetAuthority}",
+                ReportStatus::Rejected => 'Laporan Ditutup (Tidak Memenuhi Kriteria Bukti)',
+                default => 'Pembaruan Status Verifikasi',
+            },
+            UserRole::Komdigi => match ($newStatus) {
+                ReportStatus::Forwarded => 'Proses Pemblokiran / Takedown Berjalan (Komdigi)',
+                ReportStatus::Resolved => 'Pemblokiran / Takedown Selesai (Komdigi)',
+                default => 'Pembaruan Tindakan Komdigi',
+            },
+            UserRole::Polri => match ($newStatus) {
+                ReportStatus::Forwarded => 'Dalam Penyidikan / Lidik-Sidik (Dittipidsiber Polri)',
+                ReportStatus::Resolved => 'Tindak Lanjut Hukum Selesai (Dittipidsiber Polri)',
+                default => 'Pembaruan Tindakan Dittipidsiber Polri',
+            },
+            UserRole::Ppatk => match ($newStatus) {
+                ReportStatus::Forwarded => 'Laporan Analisis Keuangan Diterbitkan (PPATK)',
+                ReportStatus::Resolved => 'Rekening / Aset Penampung Dibekukan (PPATK)',
+                default => 'Pembaruan Analisis Keuangan PPATK',
+            },
+        };
+    }
+
+    /**
+     * Upload an official follow-up/resolution document attached by an authorized agency officer.
      */
     public function storeDocument(StoreAuthorityDocumentRequest $request, Report $report): RedirectResponse
     {
+        $this->ensureRoleCanAccessReport($request, $report);
+
         $validated = $request->validated();
         $user = $request->user();
         $docTitle = trim((string) ($validated['document_title'] ?? $validated['document_label'] ?? 'Dokumen Resmi Tindak Lanjut'));
@@ -321,10 +402,16 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Stream an inline preview of a supporting or official document exclusively for authenticated officers.
+     * Stream an inline preview of a supporting or official document exclusively for authorized officers.
      */
-    public function previewDocument(ReportDocument $document): StreamedResponse
+    public function previewDocument(Request $request, ReportDocument $document): StreamedResponse
     {
+        $document->loadMissing('report');
+
+        if ($document->report !== null) {
+            $this->ensureRoleCanAccessReport($request, $document->report);
+        }
+
         if (! Storage::disk('local')->exists($document->stored_path)) {
             abort(404, 'Berkas dokumen tidak ditemukan pada penyimpanan.');
         }
@@ -337,10 +424,16 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Download a supporting or official document exclusively for authenticated officers.
+     * Download a supporting or official document exclusively for authorized officers.
      */
-    public function downloadDocument(ReportDocument $document): StreamedResponse
+    public function downloadDocument(Request $request, ReportDocument $document): StreamedResponse
     {
+        $document->loadMissing('report');
+
+        if ($document->report !== null) {
+            $this->ensureRoleCanAccessReport($request, $document->report);
+        }
+
         if (! Storage::disk('local')->exists($document->stored_path)) {
             abort(404, 'Berkas dokumen tidak ditemukan pada penyimpanan.');
         }
@@ -351,10 +444,16 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Serve sanitized private evidence files exclusively to authenticated officers.
+     * Serve sanitized private evidence files exclusively to authorized officers.
      */
-    public function showEvidence(ReportEvidence $evidence): StreamedResponse
+    public function showEvidence(Request $request, ReportEvidence $evidence): StreamedResponse
     {
+        $evidence->loadMissing('report');
+
+        if ($evidence->report !== null) {
+            $this->ensureRoleCanAccessReport($request, $evidence->report);
+        }
+
         if (! Storage::disk('local')->exists($evidence->file_path)) {
             abort(404, 'Berkas bukti tidak ditemukan pada penyimpanan terenkripsi.');
         }
@@ -367,25 +466,17 @@ class AuthorityDashboardController extends Controller
     }
 
     /**
-     * Generate the printable Official Digital Evidence Dossier (Laporan Rekapitulasi Bukti Digital).
+     * Generate the printable Official Digital Evidence Dossier scoped to the officer's agency role.
      */
     public function dossierPdf(Request $request): View
     {
-        $scope = trim((string) $request->query('scope', 'actionable'));
+        $role = $request->user()->role;
 
         $query = Report::query()
             ->with(['evidences', 'documents', 'verifier'])
             ->priorityQueue();
 
-        if ($scope === 'all') {
-            $query->where('status', '!=', ReportStatus::Rejected);
-        } else {
-            $query->whereIn('status', [
-                ReportStatus::Verified,
-                ReportStatus::Forwarded,
-                ReportStatus::Resolved,
-            ]);
-        }
+        $this->applyRoleScope($query, $role);
 
         $reports = $query->get();
 
@@ -404,35 +495,27 @@ class AuthorityDashboardController extends Controller
             'dossierNumber' => $dossierNumber,
             'generatedBy' => $request->user(),
             'generatedAt' => now(),
-            'scope' => $scope,
+            'scope' => 'agency',
         ]);
     }
 
     /**
-     * Export the structured verified intelligence dossier as a safe CSV file for Komdigi/Polri/PPATK.
+     * Export the structured verified intelligence dossier as a safe CSV file scoped to the officer's role.
      */
     public function dossierCsv(Request $request): StreamedResponse
     {
-        $scope = trim((string) $request->query('scope', 'actionable'));
+        $role = $request->user()->role;
 
         $query = Report::query()
             ->with(['evidences', 'documents'])
             ->priorityQueue();
 
-        if ($scope === 'all') {
-            $query->where('status', '!=', ReportStatus::Rejected);
-        } else {
-            $query->whereIn('status', [
-                ReportStatus::Verified,
-                ReportStatus::Forwarded,
-                ReportStatus::Resolved,
-            ]);
-        }
+        $this->applyRoleScope($query, $role);
 
         $reports = $query->get();
-        $filename = 'jagaruang-dossier-intelijen-'.now()->format('Ymd-His').'.csv';
+        $filename = 'jagaruang-dossier-'.$role->value.'-'.now()->format('Ymd-His').'.csv';
 
-        return response()->streamDownload(function () use ($reports): void {
+        return response()->streamDownload(function () use ($reports, $role): void {
             $handle = fopen('php://output', 'w');
 
             if ($handle === false) {
@@ -469,7 +552,7 @@ class AuthorityDashboardController extends Controller
                     $this->sanitizer->neutralizeCsvCell($report->modus_classification ?? '-'),
                     (string) $report->report_count,
                     (string) $report->severity_score,
-                    $this->sanitizer->neutralizeCsvCell($report->status->label()),
+                    $this->sanitizer->neutralizeCsvCell($role->statusOptionLabel($report->status)),
                     $this->sanitizer->neutralizeCsvCell($report->target_authority ?? '-'),
                     $this->sanitizer->neutralizeCsvCell($report->evidences->first()?->sha256_hash ?? $report->documents->first()?->sha256_hash ?? '-'),
                     $this->sanitizer->neutralizeCsvCell($report->official_resolution_note ?? '-'),

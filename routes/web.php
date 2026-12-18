@@ -48,13 +48,12 @@ Route::post('/petugas/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Protected Verifier & Law Enforcement / Authority Dashboard + Document Vault
+// Protected Verifier & Law Enforcement / Authority Dashboard + Document Vault (Strict RBAC)
 Route::middleware(['auth', 'authority'])
     ->prefix('petugas')
     ->name('authority.')
     ->group(function (): void {
         Route::get('/dashboard', [AuthorityDashboardController::class, 'index'])->name('dashboard');
-        Route::post('/ganti-peran', [AuthController::class, 'switchRole'])->name('switch-role');
         Route::get('/laporan/{report}', [AuthorityDashboardController::class, 'show'])->name('reports.show');
         Route::patch('/laporan/{report}/status', [AuthorityDashboardController::class, 'updateStatus'])
             ->name('reports.update-status');

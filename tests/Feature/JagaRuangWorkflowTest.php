@@ -290,7 +290,7 @@ class JagaRuangWorkflowTest extends TestCase
         ]))->assertForbidden();
     }
 
-    public function test_officer_login_supports_one_click_evaluation_and_live_dashboard_role_switching(): void
+    public function test_officer_login_account_choosers_and_strict_role_separation(): void
     {
         $this->get(route('login'))
             ->assertOk()
@@ -303,46 +303,50 @@ class JagaRuangWorkflowTest extends TestCase
             ->assertSee('atau masuk dengan')
             ->assertSee('Google')
             ->assertSee('Apple')
+            ->assertSee('Pilih akun')
+            ->assertSee('Gunakan akun lain')
+            ->assertSee('Masuk dengan ID Apple')
+            ->assertSee('Sembunyikan Email Saya')
             ->assertSee('Verifikator')
             ->assertSee('Komdigi')
             ->assertSee('Polri')
             ->assertSee('PPATK');
 
-        // Google SSO Demo signs into the currently selected role seamlessly.
+        // Google Account Chooser supports custom email login for selected role.
         $this->followingRedirects()
             ->post(route('login.social.redirect', ['provider' => 'google']), [
                 'selected_role' => UserRole::Komdigi->value,
+                'social_email' => 'tim.ais.custom@gmail.com',
+                'social_name' => 'Tim AIS Custom',
             ])
             ->assertOk()
-            ->assertSee('Masuk melalui SSO Google');
+            ->assertSee('Masuk melalui SSO Google (tim.ais.custom@gmail.com)');
 
         $this->assertAuthenticated();
         $this->assertSame(UserRole::Komdigi, auth()->user()->role);
+        $this->assertSame('tim.ais.custom@gmail.com', auth()->user()->email);
 
-        // Apple SSO Demo signs into the currently selected role seamlessly.
+        // Apple Account Chooser supports Hide My Email privacy relay for selected role.
         $this->post(route('logout'));
         $this->followingRedirects()
             ->post(route('login.social.redirect', ['provider' => 'apple']), [
                 'selected_role' => UserRole::Ppatk->value,
+                'social_email' => 'ppatk.jagaruang@icloud.com',
+                'hide_email' => '1',
             ])
             ->assertOk()
-            ->assertSee('Masuk melalui SSO Apple');
+            ->assertSee('Masuk melalui SSO Apple')
+            ->assertSee('@privaterelay.appleid.com');
 
         $this->assertAuthenticated();
         $this->assertSame(UserRole::Ppatk, auth()->user()->role);
+        $this->assertStringEndsWith('@privaterelay.appleid.com', auth()->user()->email);
         $this->post(route('logout'));
-
-        // One-click evaluation login enters PPATK workspace without credentials.
-        $this->post(route('login.quick'), [
-            'selected_role' => UserRole::Ppatk->value,
-        ])->assertRedirect(route('authority.dashboard'));
-
-        $this->assertAuthenticated();
-        $this->assertSame(UserRole::Ppatk, auth()->user()->role);
 
         $paymentReport = Report::factory()->create([
             'tracking_token' => 'JR-2026-PPK01',
             'category' => ReportCategory::PaymentAccount,
+            'status' => ReportStatus::Forwarded,
             'target_defanged' => 'BCA • 8820-1948-21',
             'target_authority' => 'PPATK & Polri',
             'report_count' => 19,
@@ -351,39 +355,65 @@ class JagaRuangWorkflowTest extends TestCase
         $siteReport = Report::factory()->create([
             'tracking_token' => 'JR-2026-KDG01',
             'category' => ReportCategory::GamblingSite,
+            'status' => ReportStatus::Verified,
             'target_defanged' => 'hxxps://domain-komdigi[.]test',
             'target_authority' => 'Komdigi',
             'report_count' => 12,
         ]);
 
-        // PPATK agency scope displays payment case and smart duplicate consolidation metrics.
-        $this->get(route('authority.dashboard'))
-            ->assertOk()
-            ->assertSee('Ruang Kerja: Analisis PPATK')
-            ->assertSee('Konsolidasi Cerdas:')
-            ->assertSee('Terkonsolidasi Otomatis')
-            ->assertSee($paymentReport->tracking_token)
-            ->assertDontSee($siteReport->tracking_token);
+        $unverifiedReport = Report::factory()->create([
+            'tracking_token' => 'JR-2026-VER01',
+            'category' => ReportCategory::GamblingSite,
+            'status' => ReportStatus::Received,
+            'target_defanged' => 'hxxps://belum-verif[.]test',
+            'target_authority' => 'Komdigi',
+            'report_count' => 3,
+        ]);
 
-        // One-click dashboard role switch moves officer directly to Komdigi workspace.
-        $this->post(route('authority.switch-role'), [
-            'selected_role' => UserRole::Komdigi->value,
-        ])->assertRedirect(route('authority.dashboard'));
-
-        $this->assertSame(UserRole::Komdigi, auth()->user()->fresh()->role);
+        // PPATK sees ONLY payment cases with "Bekukan / Analisis Transaksi" and NO cleaned-up UI elements or Verifikasi button.
+        $this->post(route('login.quick'), ['selected_role' => UserRole::Ppatk->value])
+            ->assertRedirect(route('authority.dashboard'));
 
         $this->get(route('authority.dashboard'))
             ->assertOk()
-            ->assertSee('Ruang Kerja: Otoritas Komdigi RI')
-            ->assertSee($siteReport->tracking_token);
-
-        // Switching to consolidated 'all' scope shows all cases.
-        $this->get(route('authority.dashboard', ['scope' => 'all']))
-            ->assertOk()
+            ->assertSee('Penelusuran Aliran Dana &amp; Pembekuan Aset', false)
+            ->assertSee('Bekukan / Analisis Transaksi')
             ->assertSee($paymentReport->tracking_token)
-            ->assertSee($siteReport->tracking_token);
+            ->assertDontSee($siteReport->tracking_token)
+            ->assertDontSee($unverifiedReport->tracking_token)
+            ->assertDontSee('Ruang Kerja:')
+            ->assertDontSee('Ganti Peran Instansi (1-Klik)')
+            ->assertDontSee('Konsolidasi Cerdas:')
+            ->assertDontSee('Konsolidasi &amp; Berkas', false)
+            ->assertDontSee('Terkonsolidasi Otomatis')
+            ->assertDontSee('>Verifikasi<', false);
 
-        // Standard email/password login still works and auto-provisions officers cleanly.
+        // PPATK is strictly forbidden from opening or updating Komdigi's site-only case.
+        $this->get(route('authority.reports.show', $siteReport))->assertForbidden();
+        $this->patch(route('authority.reports.update-status', $paymentReport), [
+            'status' => ReportStatus::Verifying->value,
+            'official_resolution_note' => 'Mencoba status di luar wewenang PPATK.',
+        ])->assertSessionHasErrors('status');
+
+        $this->post(route('logout'))->assertRedirect(route('home'));
+
+        // Komdigi sees verified site cases with "Blokir / Takedown" and cannot access unverified or payment-only cases.
+        $this->post(route('login.quick'), ['selected_role' => UserRole::Komdigi->value])
+            ->assertRedirect(route('authority.dashboard'));
+
+        $this->get(route('authority.dashboard'))
+            ->assertOk()
+            ->assertSee('Penindakan Pemblokiran Situs &amp; Akun Promosi', false)
+            ->assertSee('Blokir / Takedown')
+            ->assertSee($siteReport->tracking_token)
+            ->assertDontSee($paymentReport->tracking_token)
+            ->assertDontSee($unverifiedReport->tracking_token)
+            ->assertDontSee('>Verifikasi<', false);
+
+        $this->get(route('authority.reports.show', $unverifiedReport))->assertForbidden();
+        $this->get(route('authority.reports.show', $paymentReport))->assertForbidden();
+
+        // Standard email/password login for Polri enters Dittipidsiber workspace with "Proses Lidik / Sidik".
         $this->post(route('logout'))->assertRedirect(route('home'));
         $this->assertGuest();
 
@@ -397,6 +427,14 @@ class JagaRuangWorkflowTest extends TestCase
         $this->assertNotNull($polriUser);
         $this->assertSame(UserRole::Polri, $polriUser->role);
         $this->assertAuthenticatedAs($polriUser);
+
+        $this->get(route('authority.dashboard'))
+            ->assertOk()
+            ->assertSee('Penyelidikan &amp; Penindakan Tindak Pidana Siber', false)
+            ->assertSee('Proses Lidik / Sidik')
+            ->assertSee($paymentReport->tracking_token)
+            ->assertDontSee($siteReport->tracking_token)
+            ->assertDontSee('>Verifikasi<', false);
     }
 
     public function test_open_threat_feed_api_and_education_page_remain_functional(): void
@@ -439,7 +477,7 @@ class JagaRuangWorkflowTest extends TestCase
         // Guest redirected to login.
         $this->get(route('authority.dashboard'))->assertRedirect(route('login'));
 
-        // Verifier cannot see decrypted whistleblower contact, but can update status.
+        // Verifier cannot see decrypted whistleblower contact, cannot resolve directly, but can verify & dispatch.
         $verifier = User::factory()->create();
         $this->actingAs($verifier)
             ->get(route('authority.reports.show', $report))
@@ -449,20 +487,38 @@ class JagaRuangWorkflowTest extends TestCase
 
         $this->actingAs($verifier)
             ->patch(route('authority.reports.update-status', $report), [
+                'status' => ReportStatus::Resolved->value,
+                'target_authority' => 'Komdigi',
+                'official_resolution_note' => 'Verifikator tidak boleh langsung memblokir.',
+            ])
+            ->assertSessionHasErrors('status');
+
+        $this->actingAs($verifier)
+            ->patch(route('authority.reports.update-status', $report), [
                 'status' => ReportStatus::Forwarded->value,
                 'target_authority' => 'Komdigi',
                 'modus_classification' => 'Situs Slot / Mirror',
                 'official_resolution_note' => 'Bukti valid dan telah diteruskan ke Ditjen Aptika Komdigi.',
             ])
-            ->assertRedirect(route('authority.reports.show', $report));
+            ->assertRedirect(route('authority.dashboard'));
 
-        // Authority officer can decrypt whistleblower contact, view PDF dossier, and download CSV.
+        // Authority officer (Komdigi) can now open the forwarded site report, decrypt whistleblower contact, view PDF dossier, and download CSV.
         $officer = User::factory()->authorityOfficer()->create();
 
         $this->actingAs($officer)
             ->get(route('authority.reports.show', $report))
             ->assertOk()
-            ->assertSee('rahasia@proton.me');
+            ->assertSee('rahasia@proton.me')
+            ->assertSee('Tindakan Pemblokiran &amp; Takedown', false);
+
+        $this->actingAs($officer)
+            ->patch(route('authority.reports.update-status', $report), [
+                'status' => ReportStatus::Resolved->value,
+                'official_resolution_note' => 'Domain resmi diblokir oleh Komdigi melalui TrustPositif.',
+            ])
+            ->assertRedirect(route('authority.reports.show', $report));
+
+        $this->assertSame(ReportStatus::Resolved, $report->fresh()->status);
 
         $this->actingAs($officer)
             ->get(route('authority.dossier.pdf'))

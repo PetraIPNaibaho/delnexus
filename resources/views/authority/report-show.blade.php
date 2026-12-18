@@ -1,16 +1,16 @@
-<x-layouts.app title="Verifikasi Kasus {{ $report->tracking_token }} — JagaRuang">
+<x-layouts.app title="{{ $detailCopy['page_title_prefix'] }} {{ $report->tracking_token }} — JagaRuang">
     <section class="daylight-hero-bg border-b border-slate-200/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <a href="{{ route('authority.dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A8A] hover:text-[#2563EB] hover:underline mb-2">
-                        &larr; Kembali ke Antrean Prioritas
+                        &larr; {{ $detailCopy['back_label'] }}
                     </a>
                     <div class="flex flex-wrap items-center gap-2.5">
                         <h1 class="text-2xl font-extrabold font-mono tracking-tight text-[#0F172A]">{{ $report->tracking_token }}</h1>
-                        <x-status-badge :status="$report->status" />
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ring-1 ring-inset {{ $report->severityBadgeClasses() }}">
-                            Prioritas {{ $report->severityLabel() }} ({{ $report->severity_score }}/100)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ring-inset {{ $report->status->badgeClasses() }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $report->status->dotClass() }}"></span>
+                            <span>{{ $role->statusOptionLabel($report->status) }}</span>
                         </span>
                     </div>
                 </div>
@@ -176,9 +176,9 @@
 
                     {{-- Inline Official Follow-up Document Upload --}}
                     <div class="pt-5 border-t border-slate-200" x-data="{ label: '' }">
-                        <h3 class="text-sm font-bold text-[#0F172A]">Unggah Dokumen Tindak Lanjut</h3>
+                        <h3 class="text-sm font-bold text-[#0F172A]">{{ $detailCopy['doc_upload_heading'] }}</h3>
                         <p class="text-xs text-slate-500 mt-0.5">
-                            Tambahkan Surat Permohonan Pemblokiran Komdigi, Berita Acara Verifikasi, atau Surat Tanda Terima Laporan Polri.
+                            {{ $detailCopy['doc_upload_desc'] }}
                         </p>
 
                         <form method="POST" action="{{ route('authority.documents.store', $report) }}" enctype="multipart/form-data" class="mt-4 space-y-3.5">
@@ -192,7 +192,7 @@
                                        name="document_title"
                                        x-model="label"
                                        required
-                                       placeholder="Mis. Surat Rekomendasi Blokir Komdigi"
+                                       placeholder="{{ $detailCopy['doc_upload_placeholder'] }}"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#2563EB] text-sm text-[#0F172A] outline-none">
                             </div>
 
@@ -220,11 +220,11 @@
                 </div>
             </div>
 
-            {{-- Right Column: Verification Workflow Form & Audit Trail --}}
+            {{-- Right Column: Role-Scoped Action Form & Audit Trail --}}
             <div class="lg:col-span-5 space-y-6">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sticky top-20">
-                    <h2 class="text-base font-extrabold text-[#0F172A]">Keputusan Verifikasi &amp; Tindak Lanjut</h2>
-                    <p class="text-xs text-slate-500 mt-1">Setiap pembaruan status tercatat otomatis pada linimasa pelacakan tiket publik.</p>
+                    <h2 class="text-base font-extrabold text-[#0F172A]">{{ $detailCopy['decision_heading'] }}</h2>
+                    <p class="text-xs text-slate-500 mt-1">{{ $detailCopy['decision_description'] }}</p>
 
                     @if ($errors->any())
                         <div class="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626]">
@@ -246,23 +246,32 @@
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#2563EB] text-sm font-semibold text-[#0F172A] outline-none">
                                 @foreach ($statuses as $status)
                                     <option value="{{ $status->value }}" @selected(old('status', $report->status->value) === $status->value)>
-                                        {{ $status->label() }}
+                                        {{ $role->statusOptionLabel($status) }}
                                     </option>
                                 @endforeach
                             </select>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label for="target_authority" class="block text-sm font-semibold text-slate-700">Instansi Otoritas Tujuan *</label>
-                            <select id="target_authority" name="target_authority" required
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#2563EB] text-sm font-semibold text-[#0F172A] outline-none">
-                                @foreach ($authorities as $authority)
-                                    <option value="{{ $authority }}" @selected(old('target_authority', $report->target_authority ?? $report->category->defaultAuthority()) === $authority)>
-                                        {{ $authority }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                        @if ($role->canAssignAuthority())
+                            <div class="space-y-1.5">
+                                <label for="target_authority" class="block text-sm font-semibold text-slate-700">Instansi Otoritas Tujuan Disposisi *</label>
+                                <select id="target_authority" name="target_authority" required
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-[#2563EB] text-sm font-semibold text-[#0F172A] outline-none">
+                                    @foreach ($authorities as $authority)
+                                        <option value="{{ $authority }}" @selected(old('target_authority', $report->target_authority ?? $report->category->defaultAuthority()) === $authority)>
+                                            {{ $authority }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @else
+                            <div class="space-y-1.5">
+                                <span class="block text-sm font-semibold text-slate-700">Instansi Penindak</span>
+                                <div class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700">
+                                    {{ $report->target_authority ?? $role->defaultAuthorityLabel() }}
+                                </div>
+                            </div>
+                        @endif
 
                         <div class="space-y-1.5">
                             <label for="modus_classification" class="block text-sm font-semibold text-slate-700">Klasifikasi Modus</label>
@@ -279,13 +288,13 @@
                                       name="official_resolution_note"
                                       rows="4"
                                       required
-                                      placeholder="Tuliskan hasil verifikasi bukti, nomor surat rujukan, atau konfirmasi pemblokiran..."
+                                      placeholder="{{ $detailCopy['note_placeholder'] }}"
                                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#2563EB] text-sm text-[#0F172A] outline-none">{{ old('official_resolution_note', $report->official_resolution_note) }}</textarea>
                         </div>
 
                         <button type="submit"
-                                class="w-full py-3 rounded-xl bg-[#1E3A8A] hover:bg-[#2563EB] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer">
-                            Simpan Keputusan &amp; Catat Riwayat
+                                class="w-full py-3 rounded-xl text-white font-bold text-sm shadow-sm transition-colors cursor-pointer {{ $role->primaryActionButtonClasses() }}">
+                            {{ $detailCopy['submit_label'] }}
                         </button>
                     </form>
 

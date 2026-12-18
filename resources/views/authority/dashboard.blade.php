@@ -2,31 +2,22 @@
     $initialDrawerId = session('open_drawer_report_id');
 @endphp
 
-<x-layouts.app title="Dashboard Otoritas & Antrean Prioritas — JagaRuang">
+<x-layouts.app title="{{ $role->dashboardHeading() }} — JagaRuang">
     <div x-data="authorityDocumentDrawer(@js($drawerReports), @js($initialDrawerId))">
-        {{-- Officer Identity, Quick Role Switcher & One-Click Dossier Export Header --}}
+        {{-- Clean Role-Scoped Authority Header --}}
         <section class="daylight-hero-bg border-b border-slate-200/80">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                     <div class="flex items-start gap-4">
                         <img src="{{ asset('images/jaga-ruang-favicon.png') }}"
                              alt="JagaRuang"
                              class="hidden sm:block h-11 w-11 rounded-xl border border-slate-200/90 bg-white p-1.5 object-contain shadow-2xs shrink-0 mt-0.5">
-                        <div class="space-y-1.5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-3 py-1 rounded-full border text-xs font-bold {{ auth()->user()->role->badgeClasses() }}">
-                                    {{ auth()->user()->role->workspaceTitle() }}
-                                </span>
-                                <span class="font-mono text-xs text-[#059669] font-semibold">
-                                    {{ auth()->user()->badge_number }}
-                                </span>
-                                <span class="text-xs text-slate-500">&bull; {{ auth()->user()->agency }}</span>
-                            </div>
+                        <div class="space-y-1">
                             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
-                                Antrean Prioritas &amp; Konsolidasi Dossier Otoritas
+                                {{ $role->dashboardHeading() }}
                             </h1>
                             <p class="text-sm text-slate-600 max-w-2xl">
-                                {{ auth()->user()->role->workspaceFocus() }}
+                                {{ $role->workspaceFocus() }}
                             </p>
                         </div>
                     </div>
@@ -49,37 +40,6 @@
                         </a>
                     </div>
                 </div>
-
-                {{-- One-Click Multi-Agency Role Switcher Bar (Open Evaluation Mode) --}}
-                <div class="pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-600">Ganti Peran Instansi (1-Klik):</span>
-                        <div class="inline-flex flex-wrap items-center gap-1.5">
-                            @foreach ($roles as $switchableRole)
-                                <form method="POST" action="{{ route('authority.switch-role') }}">
-                                    @csrf
-                                    <input type="hidden" name="selected_role" value="{{ $switchableRole->value }}">
-                                    <button type="submit"
-                                            class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer {{ auth()->user()->role === $switchableRole ? 'bg-[#1E3A8A] border-[#1E3A8A] text-white shadow-2xs' : 'bg-white border-slate-200 text-slate-600 hover:border-[#2563EB] hover:text-[#1E3A8A]' }}">
-                                        {{ $switchableRole->shortLabel() }}
-                                    </button>
-                                </form>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    {{-- Smart Duplicate Consolidation Pill --}}
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-emerald-200 text-xs shadow-2xs">
-                        <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
-                        <span class="font-semibold text-slate-700">
-                            Konsolidasi Cerdas:
-                            <strong class="text-[#0F172A]">{{ number_format($summary['total_crowd_signals']) }} laporan warga</strong>
-                            &rarr;
-                            <strong class="text-[#1E3A8A]">{{ $summary['unique_cases'] }} dossier prioritas</strong>
-                            <span class="text-[#059669] font-bold">({{ $summary['consolidation_percent'] }}% duplikat diringkas)</span>
-                        </span>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -97,49 +57,27 @@
                 </div>
             @endif
 
-            {{-- KPI Summary Strip --}}
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            {{-- Role-Scoped KPI Summary Strip --}}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-500">Perlu Verifikasi</span>
-                    <p class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">{{ $summary['pending_queue'] }}</p>
-                    <p class="text-xs text-slate-500 mt-1">Status Diterima / Dalam Verifikasi</p>
+                    <span class="text-xs font-semibold text-slate-500">{{ $kpiLabels['first_title'] }}</span>
+                    <p class="text-3xl font-extrabold text-amber-600 mt-2 tabular-nums">{{ $summary['first_count'] }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ $kpiLabels['first_desc'] }}</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-500">Siap / Diteruskan</span>
-                    <p class="text-3xl font-extrabold text-[#2563EB] mt-2 tabular-nums">{{ $summary['ready_for_dossier'] }}</p>
-                    <p class="text-xs text-slate-500 mt-1">Masuk Dossier Komdigi / Polri / PPATK</p>
+                    <span class="text-xs font-semibold text-slate-500">{{ $kpiLabels['second_title'] }}</span>
+                    <p class="text-3xl font-extrabold text-[#059669] mt-2 tabular-nums">{{ $summary['second_count'] }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ $kpiLabels['second_desc'] }}</p>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-500">Duplikat Dikonsolidasi</span>
-                    <p class="text-3xl font-extrabold text-[#1E3A8A] mt-2 tabular-nums">{{ number_format($summary['duplicates_merged']) }}</p>
-                    <p class="text-xs text-slate-500 mt-1">Target sama digabung otomatis</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                    <span class="text-xs font-semibold text-slate-500">Selesai Diblokir/Beku</span>
-                    <p class="text-3xl font-extrabold text-[#059669] mt-2 tabular-nums">{{ $summary['resolved_total'] }}</p>
-                    <p class="text-xs text-slate-500 mt-1">Dari {{ number_format($summary['total_crowd_signals']) }} total laporan publik</p>
-                </div>
-            </div>
-
-            {{-- Workspace Scope Switcher Tabs (Daylight Civic Blue) --}}
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                    <a href="{{ route('authority.dashboard', ['scope' => 'agency']) }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors {{ $activeScope === 'agency' ? 'bg-[#1E3A8A] text-white shadow-2xs' : 'text-slate-600 hover:text-[#0F172A]' }}">
-                        <span>Fokus {{ auth()->user()->role->shortLabel() }}</span>
-                        <span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] {{ $activeScope === 'agency' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700' }}">{{ $agencyCount }}</span>
-                    </a>
-                    <a href="{{ route('authority.dashboard', ['scope' => 'all']) }}"
-                       class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors {{ $activeScope === 'all' ? 'bg-[#1E3A8A] text-white shadow-2xs' : 'text-slate-600 hover:text-[#0F172A]' }}">
-                        <span>Semua Kasus Terkonsolidasi</span>
-                        <span class="px-1.5 py-0.5 rounded-md font-mono text-[11px] {{ $activeScope === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700' }}">{{ $allCount }}</span>
-                    </a>
+                    <span class="text-xs font-semibold text-slate-500">{{ $kpiLabels['third_title'] }}</span>
+                    <p class="text-3xl font-extrabold text-[#1E3A8A] mt-2 tabular-nums">{{ $summary['third_count'] }}</p>
+                    <p class="text-xs text-slate-500 mt-1">{{ $kpiLabels['third_desc'] }}</p>
                 </div>
             </div>
 
             {{-- Filter & Search Bar --}}
             <form method="GET" action="{{ route('authority.dashboard') }}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
-                <input type="hidden" name="scope" value="{{ $activeScope }}">
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
                     <div class="sm:col-span-5">
                         <input type="text"
@@ -153,7 +91,7 @@
                             <option value="">Semua Status</option>
                             @foreach ($statuses as $status)
                                 <option value="{{ $status->value }}" @selected($filters['status'] === $status->value)>
-                                    {{ $status->label() }}
+                                    {{ $role->statusOptionLabel($status) }}
                                 </option>
                             @endforeach
                         </select>
@@ -173,7 +111,7 @@
                             Filter
                         </button>
                         @if ($filters['search'] !== '' || $filters['status'] !== '' || $filters['category'] !== '')
-                            <a href="{{ route('authority.dashboard', ['scope' => $activeScope]) }}" class="px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-600 flex items-center">
+                            <a href="{{ route('authority.dashboard') }}" class="px-3 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-600 flex items-center">
                                 Reset
                             </a>
                         @endif
@@ -181,35 +119,22 @@
                 </div>
             </form>
 
-            {{-- Priority Queue Table (Smart Duplicate Consolidation Highlighted) --}}
+            {{-- Strictly Role-Scoped Case Table --}}
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[860px] text-left border-collapse">
+                    <table class="w-full min-w-[720px] text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
-                                <th class="py-3.5 px-5">Prioritas</th>
-                                <th class="py-3.5 px-4">Tiket &amp; Target (Defanged)</th>
-                                <th class="py-3.5 px-4">Kategori &amp; Sumber</th>
-                                <th class="py-3.5 px-4">Konsolidasi &amp; Berkas</th>
-                                <th class="py-3.5 px-4">Status</th>
+                                <th class="py-3.5 px-5">{{ $columnLabels['target'] }}</th>
+                                <th class="py-3.5 px-4">{{ $columnLabels['category'] }}</th>
+                                <th class="py-3.5 px-4">{{ $columnLabels['status'] }}</th>
                                 <th class="py-3.5 px-5 text-right" aria-label="Aksi"></th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
                             @forelse ($reports as $report)
                                 <tr class="hover:bg-blue-50/30 transition-colors">
-                                    <td class="py-4 px-5 whitespace-nowrap">
-                                        <div class="space-y-1.5">
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ring-1 ring-inset {{ $report->severityBadgeClasses() }}">
-                                                {{ $report->severity_score }} &bull; {{ $report->severityLabel() }}
-                                            </span>
-                                            <div class="w-20 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                                <div class="h-full rounded-full {{ $report->severity_score >= 80 ? 'bg-[#DC2626]' : ($report->severity_score >= 60 ? 'bg-orange-500' : 'bg-amber-500') }}"
-                                                     style="width: {{ $report->severity_score }}%"></div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="py-4 px-4">
+                                    <td class="py-4 px-5">
                                         <div class="space-y-1.5">
                                             <span class="font-mono text-xs font-bold text-[#1E3A8A]">{{ $report->tracking_token }}</span>
                                             <div>
@@ -229,18 +154,10 @@
                                     </td>
                                     <td class="py-4 px-4 whitespace-nowrap">
                                         <div class="space-y-1">
-                                            <p class="text-sm font-extrabold text-[#0F172A] tabular-nums">{{ $report->report_count }} laporan warga</p>
-                                            @if ($report->report_count > 1)
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#1E3A8A] text-[10px] font-bold">
-                                                    Terkonsolidasi Otomatis
-                                                </span>
-                                            @endif
-                                            <p class="text-xs text-[#059669] font-semibold">{{ max($report->documents_count, $report->evidences_count) }} dokumen terlampir</p>
-                                        </div>
-                                    </td>
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="space-y-1">
-                                            <x-status-badge :status="$report->status" />
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ring-1 ring-inset {{ $report->status->badgeClasses() }}">
+                                                <span class="w-1.5 h-1.5 rounded-full {{ $report->status->dotClass() }}"></span>
+                                                <span>{{ $role->statusOptionLabel($report->status) }}</span>
+                                            </span>
                                             <p class="text-[11px] font-semibold text-slate-600">{{ $report->target_authority ?? $report->category->defaultAuthority() }}</p>
                                         </div>
                                     </td>
@@ -255,15 +172,15 @@
                                                 <span>Berkas</span>
                                             </button>
                                             <a href="{{ route('authority.reports.show', $report) }}"
-                                               class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1E3A8A] hover:bg-[#2563EB] text-white text-xs font-bold transition-colors">
-                                                Verifikasi
+                                               class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-white text-xs font-bold transition-colors {{ $role->primaryActionButtonClasses() }}">
+                                                {{ $role->primaryActionLabel() }}
                                             </a>
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-12 text-center text-sm text-slate-500">
+                                    <td colspan="4" class="py-12 text-center text-sm text-slate-500">
                                         Tidak ada laporan yang cocok dengan filter saat ini.
                                     </td>
                                 </tr>
@@ -385,9 +302,9 @@
                     {{-- Officer Official Follow-Up Document Upload Form --}}
                     <div class="pt-5 border-t border-slate-200 space-y-4">
                         <div>
-                            <h3 class="text-sm font-bold text-[#0F172A]">Unggah Dokumen Tindak Lanjut</h3>
+                            <h3 class="text-sm font-bold text-[#0F172A]">{{ $role->detailCopy()['doc_upload_heading'] }}</h3>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                Lampirkan surat resmi seperti Surat Permohonan Pemblokiran Komdigi, Berita Acara Verifikasi, atau Surat Tanda Terima Laporan Polri.
+                                {{ $role->detailCopy()['doc_upload_desc'] }}
                             </p>
                         </div>
 
@@ -401,22 +318,8 @@
                                        name="document_title"
                                        x-model="documentLabel"
                                        required
-                                       placeholder="Mis. Surat Rekomendasi Blokir Komdigi"
+                                       placeholder="{{ $role->detailCopy()['doc_upload_placeholder'] }}"
                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#2563EB] text-sm text-[#0F172A] outline-none">
-                                <div class="flex flex-wrap gap-1.5 pt-1">
-                                    <button type="button" @click="documentLabel = 'Surat Permohonan Pemblokiran Komdigi'"
-                                            class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-[11px] font-medium text-slate-700 cursor-pointer">
-                                        Surat Pemblokiran Komdigi
-                                    </button>
-                                    <button type="button" @click="documentLabel = 'Berita Acara Verifikasi'"
-                                            class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-[11px] font-medium text-slate-700 cursor-pointer">
-                                        Berita Acara Verifikasi
-                                    </button>
-                                    <button type="button" @click="documentLabel = 'Surat Tanda Terima Laporan Polri'"
-                                            class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-[11px] font-medium text-slate-700 cursor-pointer">
-                                        STTL Polri
-                                    </button>
-                                </div>
                             </div>
 
                             <div class="space-y-1.5">
@@ -447,7 +350,7 @@
                         Tutup
                     </button>
                     <a :href="activeReport?.detail_url" class="text-xs font-bold text-[#1E3A8A] hover:text-[#2563EB] hover:underline">
-                        Buka Halaman Verifikasi Lengkap &rarr;
+                        Buka Halaman {{ $role->primaryActionLabel() }} &rarr;
                     </a>
                 </div>
             </div>
